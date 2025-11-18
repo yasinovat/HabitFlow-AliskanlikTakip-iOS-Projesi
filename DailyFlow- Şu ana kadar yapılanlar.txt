@@ -1,0 +1,13 @@
+Ana sayfada "Home" ve "Stats" kısımları oluşturulmuştur.
+
+Home kısmında sayfanın sağ alt köşesinde alışkanlık ekleme butonu(+ şeklinde) vardır. Bu butona tıkladığınızda alışkanlığınız adı, açıklaması, hedeflenen sayısal değer ve birim bölümleri karşınıza çıkar. Bunları girerek kaydet butonuna bastığınızda alışkanlığınız oluşmuş olur.(Veritabanıyla bağlantılı) 
+
+Alışkanlığınız Home sekmesine düşer ve burada kart şeklinde bir görünüm oluşur. Bu karta bastığınızda bir progress bar üzerinden ilerlemenizi ekleyip kaydedebilirsiniz. Sonraki günler için eğer tekrardan bu alışkanlığınızı yerine getirdiyseniz tekrardan belli bir ilerleme ekleyip kaydedersiniz. Bu sayede bu ekranın da aşağısında yer alan mini grafiklerden hangi gün ne kadar ilerleme yaptığınızın istatistiğini görüntülersiniz.
+
+Kartın sol üst kısmında "..." şeklinde bir buton vardır. Bu butonla alışkanlığı silebilir ya da düzenleyebilirsiniz.
+
+Stats kısmı ise genel eklenen alışkanlıkların grafiklerini içerir. Grafikler son 7 günü baz alır.
+
+Veritabanında kayıtlar iki şekilde tutulmuştur: habits ve habit_progress
+habits: Eklediğimiz alışkanlıkların veritaban kısmıdır(id'si, birimi gibi)
+habit_progress: Alışkanlıklardaki ilerleme değerimiz ve gün gibi değerleri içerir.
