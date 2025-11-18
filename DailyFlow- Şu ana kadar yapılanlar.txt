@@ -8,6 +8,6 @@ Kartın sol üst kısmında "..." şeklinde bir buton vardır. Bu butonla alış
 
 Stats kısmı ise genel eklenen alışkanlıkların grafiklerini içerir. Grafikler son 7 günü baz alır.
 
-Veritabanında kayıtlar iki şekilde tutulmuştur: habits ve habit_progress
+Veritabanında(SQLlite) kayıtlar iki şekilde tutulmuştur: habits ve habit_progress
 habits: Eklediğimiz alışkanlıkların veritaban kısmıdır(id'si, birimi gibi)
 habit_progress: Alışkanlıklardaki ilerleme değerimiz ve gün gibi değerleri içerir.
