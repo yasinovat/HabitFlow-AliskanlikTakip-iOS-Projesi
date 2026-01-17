@@ -1,78 +1,77 @@
 from flask import Blueprint, jsonify
 from models import Habit, HabitProgress
 from datetime import datetime, timedelta
-from db import db
+from flask_jwt_extended import jwt_required, get_jwt_identity
 
 stats_bp = Blueprint("stats", __name__)
 
-def today_date():
-    return datetime.now().strftime("%Y-%m-%d")
 
-
-
-# Günlük Özet
-
-@stats_bp.route("/stats/today", methods=["GET"])
-def daily_stats():
-    date = today_date()
-
-    habits = Habit.query.all()
-    progress_records = HabitProgress.query.filter_by(date=date).all()
-
-    total_habits = len(habits)
-
-    # Kaç alışkanlık tamamlandı?
-    completed_habits = 0
-    for habit in habits:
-        pr = HabitProgress.query.filter_by(habit_id=habit.id, date=date).first()
-        if pr and pr.progress_value >= habit.target_value:
-            completed_habits += 1
-
-    # Oran hesabı
-    completion_rate = completed_habits / total_habits if total_habits > 0 else 0
-
-    return jsonify({
-        "date": date,
-        "total_habits": total_habits,
-        "completed_habits": completed_habits,
-        "completion_rate": round(completion_rate, 2),
-    }), 200
-
-
-
-#  Haftalık İstatistikler
-
-@stats_bp.route("/stats/weekly", methods=["GET"])
-def weekly_stats():
+@stats_bp.route("/stats/weekly/per_habit", methods=["GET"])
+@jwt_required()
+def weekly_stats_per_habit():
+    """
+    Get Weekly Statistics for All Habits
+    ---
+    tags:
+      - Statistics
+    security:
+      - Bearer: []
+    responses:
+      200:
+        description: Weekly statistics for all user habits
+        schema:
+          type: array
+          items:
+            type: object
+            properties:
+              habit_id:
+                type: integer
+              title:
+                type: string
+              target:
+                type: number
+              days:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    date:
+                      type: string
+                    progress:
+                      type: number
+    """
+    user_id = int(get_jwt_identity())
     today = datetime.now()
+
+    habits = Habit.query.filter_by(user_id=user_id).all()
     result = []
 
-    habits = Habit.query.all()
-    total_target_all = sum(h.target_value for h in habits)  # Günlük toplam hedef
+    for habit in habits:
+        habit_data = {
+            "habit_id": habit.id,
+            "title": habit.title,
+            "target": habit.target_value,
+            "days": []
+        }
 
-    for i in range(7):
-        day = today - timedelta(days=i)
-        date_str = day.strftime("%Y-%m-%d")
+        for i in range(7):
+            day = (today - timedelta(days=i)).strftime("%Y-%m-%d")
 
-        progress_records = HabitProgress.query.filter_by(date=date_str).all()
-        total_progress_day = sum(p.progress_value for p in progress_records)
+            progress = HabitProgress.query.filter_by(
+                habit_id=habit.id,
+                date=day
+            ).first()
 
-        # 0–1 arası bir oran
-        if total_target_all == 0:
-            completion_rate = 0
-        else:
-            completion_rate = min(1, total_progress_day / total_target_all)
+            habit_data["days"].append({
+                "date": day,
+                "progress": progress.progress_value if progress else 0
+            })
 
-        result.append({
-            "date": date_str,
-            "completed": int(total_progress_day),
-            "total": int(total_target_all),
-            "completion_rate": round(completion_rate, 2),
-        })
-
-    # Günleri 09 – 15 şeklinde soldan sağa görmek için:
-    result.reverse()
+        result.append(habit_data)
 
     return jsonify(result), 200
+
+
+
 
 

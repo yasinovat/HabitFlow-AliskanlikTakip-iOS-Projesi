@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -50,68 +51,49 @@ class _EditHabitScreenState extends State<EditHabitScreen> {
           key: _formKey,
           child: ListView(
             children: [
-              
-              // Başlık
-  
               TextFormField(
                 controller: _titleController,
-                decoration: const InputDecoration(
-                  labelText: "Başlık",
-                ),
+                decoration: const InputDecoration(labelText: "Başlık"),
                 validator: (value) =>
                     value == null || value.isEmpty ? "Başlık zorunlu" : null,
               ),
               const SizedBox(height: 12),
 
-              
-              // Açıklama
-              
               TextFormField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(
-                  labelText: "Açıklama (opsiyonel)",
-                ),
+                decoration:
+                    const InputDecoration(labelText: "Açıklama (opsiyonel)"),
               ),
               const SizedBox(height: 12),
 
-              
-              // Hedef Değer
-              
               TextFormField(
                 controller: _targetValueController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: "Hedef Değer",
-                ),
+                decoration: const InputDecoration(labelText: "Hedef Değer"),
                 validator: (value) =>
                     value == null || value.isEmpty ? "Zorunlu" : null,
               ),
               const SizedBox(height: 12),
 
-              
-              // Birim Seçimi
-              
               DropdownButtonFormField<String>(
                 value: _unit,
-                decoration: const InputDecoration(
-                  labelText: "Birim",
-                ),
+                decoration: const InputDecoration(labelText: "Birim"),
                 items: const [
                   DropdownMenuItem(value: "adet", child: Text("Adet")),
                   DropdownMenuItem(value: "dakika", child: Text("Dakika")),
+                  DropdownMenuItem(value: "saat", child: Text("Saat")),
                   DropdownMenuItem(value: "tekrar", child: Text("Tekrar")),
+                  DropdownMenuItem(value: "adım", child: Text("Adım")),
+                  DropdownMenuItem(value: "sayfa", child: Text("Sayfa")),
+                  DropdownMenuItem(value: "kg", child: Text("Kilogram")),
+                  DropdownMenuItem(value: "kalori", child: Text("Kalori")),
+                  DropdownMenuItem(value: "metre", child: Text("Metre")),
+                  DropdownMenuItem(value: "litre", child: Text("Litre")),
                 ],
-                onChanged: (value) {
-                  setState(() {
-                    _unit = value!;
-                  });
-                },
+                onChanged: (value) => setState(() => _unit = value!),
               ),
               const SizedBox(height: 24),
 
-              
-              // Kaydet Butonu
-              
               _loading
                   ? const Center(child: CircularProgressIndicator())
                   : ElevatedButton(
@@ -136,7 +118,9 @@ class _EditHabitScreenState extends State<EditHabitScreen> {
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                                content: Text("Güncelleme sırasında hata oluştu")),
+                              content:
+                                  Text("Güncelleme sırasında hata oluştu"),
+                            ),
                           );
                         }
                       },

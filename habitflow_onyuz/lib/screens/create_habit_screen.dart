@@ -16,6 +16,8 @@ class _CreateHabitScreenState extends State<CreateHabitScreen> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _targetValueController = TextEditingController();
+
+  /// Varsayılan birim
   String _unit = "adet";
 
   bool _loading = false;
@@ -67,6 +69,7 @@ class _CreateHabitScreenState extends State<CreateHabitScreen> {
 
               const SizedBox(height: 12),
 
+              ///  Yeni eklenen birimler burada
               DropdownButtonFormField<String>(
                 value: _unit,
                 decoration: const InputDecoration(
@@ -75,7 +78,14 @@ class _CreateHabitScreenState extends State<CreateHabitScreen> {
                 items: const [
                   DropdownMenuItem(value: "adet", child: Text("Adet")),
                   DropdownMenuItem(value: "dakika", child: Text("Dakika")),
+                  DropdownMenuItem(value: "saat", child: Text("Saat")),
                   DropdownMenuItem(value: "tekrar", child: Text("Tekrar")),
+                  DropdownMenuItem(value: "adım", child: Text("Adım")),
+                  DropdownMenuItem(value: "sayfa", child: Text("Sayfa")),
+                  DropdownMenuItem(value: "kg", child: Text("Kilogram")),
+                  DropdownMenuItem(value: "kalori", child: Text("Kalori")),
+                  DropdownMenuItem(value: "metre", child: Text("Metre")),
+                  DropdownMenuItem(value: "litre", child: Text("Litre")),
                 ],
                 onChanged: (v) => setState(() => _unit = v!),
               ),
@@ -119,3 +129,4 @@ class _CreateHabitScreenState extends State<CreateHabitScreen> {
     );
   }
 }
+

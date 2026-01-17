@@ -1,92 +1,147 @@
 from flask import Blueprint, request, jsonify
 from db import db
 from models import Habit, HabitProgress
+from flask_jwt_extended import jwt_required, get_jwt_identity
 from datetime import datetime, timedelta
 
-# TÜM ROTALARIN PREFIX’İ BURADA VERİLİYOR
 progress_bp = Blueprint("progress", __name__, url_prefix="/progress")
 
-def today_date():
+
+def today():
     return datetime.now().strftime("%Y-%m-%d")
 
 
 # BUGÜNKÜ İLERLEME
-
 @progress_bp.route("/today/<int:habit_id>", methods=["GET"])
-def get_today_progress(habit_id):
-    date = today_date()
+@jwt_required()
+def today_progress(habit_id):
+    """
+    Get Today's Progress for a Habit
+    ---
+    tags:
+      - Progress
+    security:
+      - Bearer: []
+    parameters:
+      - name: habit_id
+        in: path
+        type: integer
+        required: true
+        description: ID of the habit
+    responses:
+      200:
+        description: Today's progress value
+        schema:
+          type: object
+          properties:
+            progress_value:
+              type: number
+    """
+    date = today()
+    progress = HabitProgress.query.filter_by(habit_id=habit_id, date=date).first()
 
-    progress = HabitProgress.query.filter_by(
-        habit_id=habit_id,
-        date=date
-    ).first()
-
-    if not progress:
-        return jsonify({
-            "habit_id": habit_id,
-            "date": date,
-            "progress_value": 0,
-            "is_completed": False
-        }), 200
-
-    return jsonify(progress.to_dict()), 200
+    return jsonify({
+        "progress_value": progress.progress_value if progress else 0
+    }), 200
 
 
-
-# İLERLEME EKLEME
-
+# İLERLEME KAYDET
 @progress_bp.route("/add", methods=["POST"])
+@jwt_required()
 def add_progress():
+    """
+    Add/Update Progress for a Habit
+    ---
+    tags:
+      - Progress
+    security:
+      - Bearer: []
+    parameters:
+      - name: body
+        in: body
+        required: true
+        schema:
+          type: object
+          required:
+            - habit_id
+            - add_value
+          properties:
+            habit_id:
+              type: integer
+              example: 1
+            add_value:
+              type: number
+              example: 5
+    responses:
+      200:
+        description: Progress updated successfully
+      404:
+        description: Habit not found
+    """
     data = request.json
-    habit_id = data.get("habit_id")
-    add_value = data.get("add_value", 0)
-    date = today_date()
+    habit_id = data["habit_id"]
+    new_value = data["add_value"]
 
     habit = Habit.query.get(habit_id)
     if not habit:
-        return jsonify({"error": "Habit not found"}), 404
+        return jsonify({"error": "habit not found"}), 404
 
-    progress = HabitProgress.query.filter_by(
-        habit_id=habit_id,
-        date=date
-    ).first()
+    date = today()
+
+    progress = HabitProgress.query.filter_by(habit_id=habit_id, date=date).first()
 
     if not progress:
-        progress = HabitProgress(
-            habit_id=habit_id,
-            date=date,
-            progress_value=0,
-            is_completed=False
-        )
+        progress = HabitProgress(habit_id=habit_id, date=date)
 
-    progress.progress_value += add_value
-
-    if progress.progress_value >= habit.target_value:
-        progress.progress_value = habit.target_value
-        progress.is_completed = True
+    progress.progress_value = min(new_value, habit.target_value)
 
     db.session.add(progress)
     db.session.commit()
 
-    return jsonify(progress.to_dict()), 200
+    return jsonify({"message": "ok"}), 200
 
 
 # SON 7 GÜN
-
 @progress_bp.route("/last7/<int:habit_id>", methods=["GET"])
-def get_last7_days(habit_id):
-    today = datetime.now()
-
+@jwt_required()
+def last7(habit_id):
+    """
+    Get Last 7 Days Progress for a Habit
+    ---
+    tags:
+      - Progress
+    security:
+      - Bearer: []
+    parameters:
+      - name: habit_id
+        in: path
+        type: integer
+        required: true
+        description: ID of the habit
+    responses:
+      200:
+        description: Progress data for last 7 days
+        schema:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              progress_value:
+                type: number
+    """
     result = []
+    today_ = datetime.now()
+
     for i in range(7):
-        day = (today - timedelta(days=i)).strftime("%Y-%m-%d")
-        progress = HabitProgress.query.filter_by(
-            habit_id=habit_id, date=day
-        ).first()
+        day = (today_ - timedelta(days=i)).strftime("%Y-%m-%d")
+        p = HabitProgress.query.filter_by(habit_id=habit_id, date=day).first()
 
         result.append({
             "date": day,
-            "progress_value": progress.progress_value if progress else 0
+            "progress_value": p.progress_value if p else 0
         })
 
     return jsonify(result[::-1]), 200
+
